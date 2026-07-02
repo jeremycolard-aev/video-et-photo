@@ -12,6 +12,11 @@
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
   
   <link rel="stylesheet" href="styles.css">
+  
+  <!-- PWA Manifest & Meta -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#e20613">
+  <link rel="apple-touch-icon" href="icon-192.png">
 </head>
 <body>
   <!-- Accessibility Skip Link -->
@@ -151,6 +156,21 @@
       </div>
     </div>
   </dialog>
+
+  <!-- PWA Install Popup Banner -->
+  <div id="pwa-install-banner" class="pwa-install-banner" style="display: none;" aria-live="polite">
+    <div class="pwa-install-content">
+      <span class="pwa-install-icon" aria-hidden="true">📸</span>
+      <div class="pwa-install-text-group">
+        <h3 class="pwa-install-title">Installer l'application</h3>
+        <p class="pwa-install-description">Ajoutez Aix en Vue Médias à votre écran d'accueil pour importer vos photos et vidéos encore plus rapidement.</p>
+      </div>
+    </div>
+    <div class="pwa-install-actions">
+      <button id="pwa-install-btn" class="btn btn-primary">Installer</button>
+      <button id="pwa-dismiss-btn" class="btn btn-secondary">Plus tard</button>
+    </div>
+  </div>
 
   <script src="app.js"></script>
 </body>

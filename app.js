@@ -6,6 +6,7 @@
 let APPS_SCRIPT_URL = localStorage.getItem('AEV_APPS_SCRIPT_URL') || 'https://script.google.com/macros/s/AKfycbypso6iJY_7I2ZFTKEx0mFCG-9boYOWTiYW7z6X69uZkaLf_-tvcntYfi_5ORnhCIpyzA/exec';
 let mediaList = [];
 let uploadQueue = [];
+let deferredPrompt = null; // PWA installation prompt
 
 // DOM Elements
 const apiConfigBanner = document.getElementById('api-config-banner');
@@ -35,6 +36,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 function initApp() {
   setupEventListeners();
+  setupPwa(); // Register Service Worker and PWA installer
   
   if (!APPS_SCRIPT_URL) {
     showApiConfig(true);
@@ -42,6 +44,35 @@ function initApp() {
     showApiConfig(false);
     loadGallery();
   }
+}
+
+// PWA Management
+function setupPwa() {
+  // Register Service Worker
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js')
+        .then(reg => console.log('Service Worker registered:', reg.scope))
+        .catch(err => console.error('Service Worker registration failed:', err));
+    });
+  }
+
+  // Handle Before Install Prompt
+  window.addEventListener('beforeinstallprompt', (e) => {
+    // Prevent standard browser prompt
+    e.preventDefault();
+    // Save event for later use
+    deferredPrompt = e;
+    
+    // Check if dismissed in this session
+    const isDismissed = sessionStorage.getItem('AEV_PWA_DISMISSED') === 'true';
+    if (!isDismissed) {
+      const pwaInstallBanner = document.getElementById('pwa-install-banner');
+      if (pwaInstallBanner) {
+        pwaInstallBanner.style.display = 'flex';
+      }
+    }
+  });
 }
 
 // Event Listeners
@@ -90,6 +121,33 @@ function setupEventListeners() {
       closeModal();
     }
   });
+
+  // PWA Install Action Listeners
+  const pwaInstallBanner = document.getElementById('pwa-install-banner');
+  const pwaInstallBtn = document.getElementById('pwa-install-btn');
+  const pwaDismissBtn = document.getElementById('pwa-dismiss-btn');
+
+  if (pwaInstallBtn && pwaDismissBtn && pwaInstallBanner) {
+    pwaInstallBtn.addEventListener('click', () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then((choiceResult) => {
+          if (choiceResult.outcome === 'accepted') {
+            console.log('User accepted the PWA install prompt');
+          } else {
+            console.log('User dismissed the PWA install prompt');
+          }
+          deferredPrompt = null;
+          pwaInstallBanner.style.display = 'none';
+        });
+      }
+    });
+
+    pwaDismissBtn.addEventListener('click', () => {
+      sessionStorage.setItem('AEV_PWA_DISMISSED', 'true');
+      pwaInstallBanner.style.display = 'none';
+    });
+  }
 }
 
 // API Configuration Management
