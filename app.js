@@ -3,7 +3,7 @@
  */
 
 // State Management
-let APPS_SCRIPT_URL = localStorage.getItem('AEV_APPS_SCRIPT_URL') || '';
+let APPS_SCRIPT_URL = localStorage.getItem('AEV_APPS_SCRIPT_URL') || 'https://script.google.com/macros/s/AKfycbypso6iJY_7I2ZFTKEx0mFCG-9boYOWTiYW7z6X69uZkaLf_-tvcntYfi_5ORnhCIpyzA/exec';
 let mediaList = [];
 let uploadQueue = [];
 
